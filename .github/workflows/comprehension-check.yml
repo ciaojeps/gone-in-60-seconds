@@ -1,0 +1,29 @@
+name: Comprehension Check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  pr-body:
+    name: Validate PR comprehension sections
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Write PR body to file
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/gone60"
+          printf '%s\n' "$PR_BODY" > "$RUNNER_TEMP/gone60/pr-body.md"
+
+      - name: Validate comprehension checkpoint
+        run: |
+          python3 scripts/check_pr_comprehension.py "$RUNNER_TEMP/gone60/pr-body.md"
